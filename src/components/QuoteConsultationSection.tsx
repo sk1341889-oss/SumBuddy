@@ -1,4 +1,5 @@
 import { FormEvent, RefObject, useState } from 'react';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { AlertCircle, Check, CheckCircle2 } from 'lucide-react';
 import {
   ACCOUNTING_SERVICES,
@@ -8,6 +9,7 @@ import {
   TRANSACTION_TIERS,
   TransactionTier,
 } from '../data/accounting';
+import { OperationType, db, handleFirestoreError } from '../lib/firebase';
 
 export type InquiryMode = 'quote' | 'consultation';
 
@@ -37,6 +39,7 @@ interface FormErrors {
 }
 
 interface SubmittedReceipt extends FormValues {
+  referenceId: string;
   mode: InquiryMode;
   services: string[];
 }
@@ -60,6 +63,8 @@ export function QuoteConsultationSection({
     notes: '',
   });
   const [errors, setErrors] = useState<FormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [receipt, setReceipt] = useState<SubmittedReceipt | null>(null);
 
   const selectedServiceNames = ACCOUNTING_SERVICES.filter((service) =>
@@ -85,8 +90,10 @@ export function QuoteConsultationSection({
     return nextErrors;
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setSubmitError('');
+
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -94,15 +101,55 @@ export function QuoteConsultationSection({
     }
 
     setErrors({});
-    setReceipt({
-      ...values,
+    setIsSubmitting(true);
+
+    const sanitizedPayload = {
       mode: inquiryMode,
-      services: selectedServiceNames,
-    });
+      fullName: values.fullName.trim().slice(0, 100),
+      email: values.email.trim().slice(0, 160),
+      businessName: values.businessName.trim().slice(0, 140),
+      phone: values.phone.trim().slice(0, 30),
+      transactionTier: values.transactionTier,
+      consultationSlot:
+        inquiryMode === 'consultation' ? values.consultationSlot.trim().slice(0, 60) : '',
+      services: selectedServiceNames.slice(0, 7),
+      notes: values.notes.trim().slice(0, 1500),
+      status: 'new' as const,
+      adminNotes: '',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+
+    const path = 'quotes';
+    try {
+      const docRef = await addDoc(collection(db, path), sanitizedPayload);
+      setReceipt({
+        ...values,
+        fullName: sanitizedPayload.fullName,
+        email: sanitizedPayload.email,
+        businessName: sanitizedPayload.businessName,
+        phone: sanitizedPayload.phone,
+        notes: sanitizedPayload.notes,
+        referenceId: docRef.id.slice(0, 8).toUpperCase(),
+        mode: inquiryMode,
+        services: sanitizedPayload.services,
+      });
+    } catch (error) {
+      try {
+        handleFirestoreError(error, OperationType.CREATE, path);
+      } catch {
+        setSubmitError(
+          `We could not save your request right now. Please try again or reach us directly at ${PRACTICE_INFO.email}.`,
+        );
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
     setReceipt(null);
+    setSubmitError('');
     setValues({
       fullName: '',
       email: '',
@@ -186,8 +233,8 @@ export function QuoteConsultationSection({
                     <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
                     <span className="text-sm font-semibold">
                       {receipt.mode === 'quote'
-                        ? 'Quote Request Received'
-                        : 'Consultation Request Received'}
+                        ? 'Quote Request Saved'
+                        : 'Consultation Request Saved'}
                     </span>
                   </div>
 
@@ -204,6 +251,13 @@ export function QuoteConsultationSection({
                   </p>
 
                   <div className="mt-6 space-y-3 border-t border-slate-200 pt-5 text-sm">
+                    <div className="flex flex-col gap-1 sm:flex-row sm:justify-between">
+                      <span className="text-slate-500">Reference ID</span>
+                      <span className="font-mono font-medium text-slate-900 tabular-nums">
+                        {receipt.referenceId}
+                      </span>
+                    </div>
+
                     <div className="flex flex-col gap-1 sm:flex-row sm:justify-between">
                       <span className="text-slate-500">Request Type</span>
                       <span className="font-medium text-slate-900">
@@ -224,7 +278,9 @@ export function QuoteConsultationSection({
                     </div>
 
                     <div className="flex flex-col gap-1">
-                      <span className="text-slate-500">Selected Services ({receipt.services.length})</span>
+                      <span className="text-slate-500">
+                        Selected Services ({receipt.services.length})
+                      </span>
                       <span className="font-medium text-slate-900">
                         {receipt.services.join(' · ')}
                       </span>
@@ -417,6 +473,7 @@ export function QuoteConsultationSection({
                         ref={nameInputRef}
                         id="full-name"
                         type="text"
+                        maxLength={100}
                         autoComplete="name"
                         value={values.fullName}
                         onChange={(e) => {
@@ -445,6 +502,7 @@ export function QuoteConsultationSection({
                       <input
                         id="work-email"
                         type="email"
+                        maxLength={160}
                         autoComplete="email"
                         value={values.email}
                         onChange={(e) => {
@@ -475,6 +533,7 @@ export function QuoteConsultationSection({
                       <input
                         id="business-name"
                         type="text"
+                        maxLength={140}
                         autoComplete="organization"
                         value={values.businessName}
                         onChange={(e) => {
@@ -503,6 +562,7 @@ export function QuoteConsultationSection({
                       <input
                         id="phone-number"
                         type="tel"
+                        maxLength={30}
                         autoComplete="tel"
                         value={values.phone}
                         onChange={(e) =>
@@ -521,6 +581,7 @@ export function QuoteConsultationSection({
                     <textarea
                       id="accounting-notes"
                       rows={3}
+                      maxLength={1500}
                       value={values.notes}
                       onChange={(e) =>
                         setValues((prev) => ({ ...prev, notes: e.target.value }))
@@ -530,17 +591,27 @@ export function QuoteConsultationSection({
                     />
                   </div>
 
+                  {submitError && (
+                    <div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{submitError}</span>
+                    </div>
+                  )}
+
                   <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-xs text-slate-500">
                       Direct review by a senior accountant · Zero obligation
                     </p>
                     <button
                       type="submit"
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-[#0F766E] px-6 py-2.5 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#115E59] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] cursor-pointer"
+                      disabled={isSubmitting}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-[#0F766E] px-6 py-2.5 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#115E59] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                     >
-                      {inquiryMode === 'quote'
-                        ? 'Submit Quote Request'
-                        : 'Confirm Consultation Request'}
+                      {isSubmitting
+                        ? 'Submitting...'
+                        : inquiryMode === 'quote'
+                          ? 'Submit Quote Request'
+                          : 'Confirm Consultation Request'}
                     </button>
                   </div>
                 </form>

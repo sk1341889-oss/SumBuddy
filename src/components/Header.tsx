@@ -3,16 +3,28 @@ import { Menu, X } from 'lucide-react';
 import { PRACTICE_INFO, ServiceCategory } from '../data/accounting';
 
 interface HeaderProps {
+  activeView: 'site' | 'inbox';
   onNavigateCategory: (category: ServiceCategory) => void;
+  onOpenInbox: () => void;
   onRequestQuote: () => void;
 }
 
-export function Header({ onNavigateCategory, onRequestQuote }: HeaderProps) {
+export function Header({
+  activeView,
+  onNavigateCategory,
+  onOpenInbox,
+  onRequestQuote,
+}: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleCategoryClick = (category: ServiceCategory) => {
     setMobileMenuOpen(false);
     onNavigateCategory(category);
+  };
+
+  const handleInboxClick = () => {
+    setMobileMenuOpen(false);
+    onOpenInbox();
   };
 
   const handleQuoteClick = () => {
@@ -25,6 +37,12 @@ export function Header({ onNavigateCategory, onRequestQuote }: HeaderProps) {
       <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-8 px-6 lg:px-8">
         <a
           href="#top"
+          onClick={(e) => {
+            if (activeView === 'inbox') {
+              e.preventDefault();
+              handleCategoryClick('all');
+            }
+          }}
           className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#0B2239] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E]"
         >
           <img
@@ -70,12 +88,15 @@ export function Header({ onNavigateCategory, onRequestQuote }: HeaderProps) {
           >
             GST &amp; Tax
           </a>
-          <a
-            href="#how-it-works"
-            className="py-1 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#0B2239] hover:underline hover:underline-offset-4 decoration-slate-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E]"
+          <button
+            type="button"
+            onClick={handleInboxClick}
+            className={`py-1 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#0B2239] hover:underline hover:underline-offset-4 decoration-slate-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E] cursor-pointer ${
+              activeView === 'inbox' ? 'text-[#0F766E] underline underline-offset-4' : ''
+            }`}
           >
-            How It Works
-          </a>
+            Quotes Inbox
+          </button>
         </nav>
 
         <div className="flex items-center gap-3 shrink-0">
@@ -127,13 +148,13 @@ export function Header({ onNavigateCategory, onRequestQuote }: HeaderProps) {
             >
               GST &amp; Tax Filing
             </button>
-            <a
-              href="#how-it-works"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex min-h-[44px] items-center text-base font-medium text-slate-700 hover:text-[#0B2239]"
+            <button
+              type="button"
+              onClick={handleInboxClick}
+              className="flex min-h-[44px] items-center text-left text-base font-medium text-[#0F766E] hover:text-[#0B2239]"
             >
-              How It Works
-            </a>
+              Quotes Inbox
+            </button>
             <button
               type="button"
               onClick={handleQuoteClick}

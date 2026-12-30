@@ -1,6 +1,10 @@
 import { PRACTICE_INFO } from '../data/accounting';
 
-export function Footer() {
+interface FooterProps {
+  onOpenInbox: () => void;
+}
+
+export function Footer({ onOpenInbox }: FooterProps) {
   return (
     <footer className="border-t border-slate-200 bg-white py-12">
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
@@ -47,6 +51,13 @@ export function Footer() {
             <a href="#quote" className="hover:text-[#0B2239]">
               Request a Quote
             </a>
+            <button
+              type="button"
+              onClick={onOpenInbox}
+              className="hover:text-[#0B2239] cursor-pointer"
+            >
+              Quotes Inbox
+            </button>
             <a href={`mailto:${PRACTICE_INFO.email}`} className="hover:text-[#0B2239]">
               {PRACTICE_INFO.email}
             </a>

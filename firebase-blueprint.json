@@ -1,0 +1,132 @@
+{
+  "entities": {
+    "QuoteRequest": {
+      "title": "QuoteRequest",
+      "description": "A client quote or consultation request submitted on the SumBuddy website.",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["quote", "consultation"],
+          "description": "Whether the client requested a custom quote or a consultation call."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Client full name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Client work email address."
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Client company or entity name."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Optional client contact phone number."
+        },
+        "transactionTier": {
+          "type": "string",
+          "enum": ["under-250", "250-1000", "1000-plus"],
+          "description": "Estimated monthly transaction volume tier."
+        },
+        "consultationSlot": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Preferred consultation call window."
+        },
+        "services": {
+          "type": "array",
+          "description": "Selected SumBuddy accounting services (1 to 7 allowed values)."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Additional software or accounting notes from the client."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "quoted", "closed"],
+          "description": "Internal lead tracking status managed by SumBuddy admins."
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Private internal notes added by SumBuddy admins."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the quote request was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the quote request was last updated."
+        }
+      },
+      "required": [
+        "mode",
+        "fullName",
+        "email",
+        "businessName",
+        "phone",
+        "transactionTier",
+        "consultationSlot",
+        "services",
+        "notes",
+        "status",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized SumBuddy team administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Verified administrator email."
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the administrator who created this record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the admin record was created."
+        }
+      },
+      "required": ["email", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/QuoteRequest" },
+      "description": "Incoming client quote and consultation requests (public create with strict validation; admin-only read, update, and delete)."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized SumBuddy administrator UIDs (admin-only access)."
+    }
+  }
+}
