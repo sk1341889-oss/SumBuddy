@@ -1,0 +1,6 @@
+{
+  "name": "Alder & Vance",
+  "description": "Commercial strategy, digital operations, and inbound growth advisory website for Alder & Vance Partners.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
