@@ -50,6 +50,12 @@ export function Footer() {
             <a href={`mailto:${PRACTICE_INFO.email}`} className="hover:text-[#0B2239]">
               {PRACTICE_INFO.email}
             </a>
+            <a
+              href={PRACTICE_INFO.phoneHref}
+              className="font-mono tabular-nums hover:text-[#0B2239]"
+            >
+              {PRACTICE_INFO.phone}
+            </a>
           </nav>
         </div>
 

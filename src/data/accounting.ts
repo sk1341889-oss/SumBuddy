@@ -36,9 +36,10 @@ export const PRACTICE_INFO = {
   legalName: 'SumBuddy',
   tagline: 'Your Friendly Finance Partners',
   logoUrl: '/assets/aistudio/WhatsApp_Image_2026-12-29_at_10.28.39_PM_59773bf1.jpeg',
-  email: 'contact@sumbuddy.com',
-  phone: '+1 (555) 234-8910',
-  hours: 'Mon–Fri, 9:00 AM – 6:30 PM',
+  email: 'SumBuddy@outlook.in',
+  phone: '6379865512',
+  phoneHref: 'tel:+916379865512',
+  hours: 'Mon–Sat, 9:30 AM – 6:30 PM IST',
   platforms: 'QuickBooks · Xero · Zoho Books · TallyPrime',
   heroImage: '/src/assets/images/hero_accounting_practice_1798656975312.jpg',
   heroImageAlt:

@@ -164,7 +164,12 @@ export function QuoteConsultationSection({
                   {PRACTICE_INFO.email}
                 </a>
                 <span aria-hidden="true" className="mx-2">·</span>
-                <span className="font-mono tabular-nums">{PRACTICE_INFO.phone}</span>
+                <a
+                  href={PRACTICE_INFO.phoneHref}
+                  className="font-mono tabular-nums underline decoration-slate-300 underline-offset-4 hover:text-[#0F766E]"
+                >
+                  {PRACTICE_INFO.phone}
+                </a>
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 {PRACTICE_INFO.hours} <span aria-hidden="true">·</span> Direct senior accountant
@@ -503,7 +508,7 @@ export function QuoteConsultationSection({
                         onChange={(e) =>
                           setValues((prev) => ({ ...prev, phone: e.target.value }))
                         }
-                        placeholder="+1 (555) 000-0000"
+                        placeholder="e.g. 9876543210"
                         className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-950 placeholder:text-slate-400 focus:border-[#0F766E] focus:outline-2 focus:outline-offset-0 focus:outline-[#0F766E]/20"
                       />
                     </div>
