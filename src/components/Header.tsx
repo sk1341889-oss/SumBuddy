@@ -33,7 +33,7 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-slate-200/90 bg-white/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 h-[72px] border-b border-slate-200/90 bg-white/95 backdrop-blur-sm sm:h-20">
       <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-8 px-6 lg:px-8">
         <a
           href="#top"
@@ -43,13 +43,13 @@ export function Header({
               handleCategoryClick('all');
             }
           }}
-          className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#0B2239] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E]"
+          className="inline-flex items-center gap-3 font-display text-xl font-bold tracking-tight text-[#0B2239] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E]"
         >
           <img
             src={PRACTICE_INFO.logoUrl}
             alt={`${PRACTICE_INFO.brandName} logo`}
             referrerPolicy="no-referrer"
-            className="h-11 w-11 shrink-0 object-contain mix-blend-multiply"
+            className="h-14 w-14 shrink-0 object-contain mix-blend-multiply sm:h-16 sm:w-16"
           />
           <span>{PRACTICE_INFO.brandName}</span>
         </a>

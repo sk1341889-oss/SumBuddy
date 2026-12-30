@@ -18,7 +18,7 @@ export function Footer({ onOpenInbox }: FooterProps) {
                 src={PRACTICE_INFO.logoUrl}
                 alt={`${PRACTICE_INFO.brandName} — ${PRACTICE_INFO.tagline}`}
                 referrerPolicy="no-referrer"
-                className="h-16 w-16 object-contain mix-blend-multiply"
+                className="h-24 w-24 object-contain mix-blend-multiply"
               />
             </a>
             <div>
